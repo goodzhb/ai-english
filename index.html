@@ -1,0 +1,1003 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="AI英语">
+<meta name="theme-color" content="#185FA5">
+<title>AI英语学习工具 · 8周计划</title>
+<style>
+:root{
+  --bg:#f5f4f0;--surface:#fff;--surface2:#f9f8f6;
+  --border:#e4e2db;--border-s:#c8c6be;
+  --text:#1a1a18;--text2:#5a5a56;--text3:#9a9a94;
+  --accent:#185FA5;--abg:#e6f1fb;--abd:#b5d4f4;
+  --green:#0F6E56;--gbg:#e1f5ee;--gbd:#5dcaa5;
+  --amber:#854F0B;--ambg:#faeeda;--ambd:#ef9f27;
+  --purple:#3C3489;--pbg:#eeedfe;--pbd:#afa9ec;
+  --red:#791F1F;--rbg:#fcebeb;--rbd:#f09595;
+  --r:10px;--rc:14px;
+  --safe-bottom:max(16px,env(safe-area-inset-bottom));
+}
+@media(prefers-color-scheme:dark){:root{
+  --bg:#1a1a18;--surface:#2a2a27;--surface2:#222220;
+  --border:#3a3a36;--border-s:#5a5a54;
+  --text:#f0efe8;--text2:#a8a89e;--text3:#6a6a64;
+  --abg:#0c2a48;--abd:#185FA5;
+  --gbg:#052e22;--gbd:#1D9E75;
+  --ambg:#2e1e04;--ambd:#BA7517;
+  --pbg:#1a1740;--pbd:#534AB7;
+  --rbg:#2e0a0a;--rbd:#E24B4A;
+}}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+body{font-family:-apple-system,BlinkMacSystemFont,'Helvetica Neue',sans-serif;background:var(--bg);color:var(--text);min-height:100%;font-size:15px;line-height:1.6;-webkit-text-size-adjust:100%}
+.app{max-width:600px;margin:0 auto;padding:0 0 calc(64px + var(--safe-bottom))}
+
+/* ── HEADER ── */
+.hd{padding:16px 16px 0;background:var(--bg)}
+.hrow{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.hd h1{font-size:19px;font-weight:700;letter-spacing:-.3px}
+.wbadge{font-size:11px;font-weight:600;background:var(--abg);color:var(--accent);padding:3px 10px;border-radius:20px;white-space:nowrap;flex-shrink:0}
+.hd p{font-size:12px;color:var(--text3);margin-top:2px}
+.stat-row{display:flex;gap:8px;padding:10px 16px 0}
+.stat{flex:1;background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:8px 10px;text-align:center}
+.stat-n{font-size:20px;font-weight:700;color:var(--accent)}
+.stat-l{font-size:11px;color:var(--text3);margin-top:1px}
+
+/* ── NOTICE ── */
+.notice{display:none;margin:8px 16px 0;background:var(--ambg);border:1px solid var(--ambd);border-radius:8px;padding:9px 12px;font-size:12px;color:var(--amber);line-height:1.5}
+.notice.show{display:block}
+
+/* ── BOTTOM NAV ── */
+.bnav{position:fixed;bottom:0;left:0;right:0;background:var(--surface);border-top:1px solid var(--border);display:flex;padding:6px 0 var(--safe-bottom);z-index:200}
+.bnav button{flex:1;background:none;border:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px 0;color:var(--text3);font-size:10px;font-weight:500;transition:color .15s;min-height:44px;justify-content:center}
+.bnav button .ico{font-size:22px;line-height:1}
+.bnav button.on{color:var(--accent)}
+
+/* ── PANES ── */
+.pane{display:none;padding:12px 16px}.pane.on{display:block}
+.sec{font-size:11px;font-weight:600;color:var(--text3);letter-spacing:.5px;text-transform:uppercase;margin:16px 0 8px}
+
+/* ── WEEK CARDS ── */
+.wlist{display:flex;flex-direction:column;gap:8px;margin-bottom:4px}
+.wrow{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:14px 16px;cursor:pointer;transition:background .12s;border-left:3px solid var(--border);display:flex;align-items:center;gap:12px;min-height:76px}
+.wrow:active{background:var(--surface2)}
+.wrow.bl{border-left-color:var(--accent)}.wrow.ba{border-left-color:#BA7517}
+.wrow.bp{border-left-color:#534AB7}.wrow.bg{border-left-color:var(--green)}
+.wrow.done-card{border-left-color:var(--green);border-color:var(--gbd)}
+.wrow-info{flex:1;min-width:0}
+.wrow-top{display:flex;align-items:center;gap:6px;margin-bottom:3px;flex-wrap:wrap}
+.wrow-num{font-size:11px;color:var(--text3);font-weight:500}
+.wrow h3{font-size:14px;font-weight:600;color:var(--text);margin-bottom:2px;line-height:1.3}
+.wrow-sub{font-size:12px;color:var(--text3);margin-top:3px}
+.wrow-right{flex-shrink:0;font-size:20px;color:var(--text3)}
+.pill{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px}
+.pb{background:var(--abg);color:var(--accent)}.pg{background:var(--gbg);color:var(--green)}
+.pa{background:var(--ambg);color:var(--amber)}.pp{background:var(--pbg);color:var(--purple)}
+.pgr{background:var(--surface2);color:var(--text3);border:1px solid var(--border)}
+.p-done{background:var(--gbg);color:var(--green)}.p-ing{background:var(--abg);color:var(--accent)}
+
+/* ── WEEK OVERLAY ── */
+.overlay{display:none;position:fixed;inset:0;background:var(--bg);z-index:150;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.overlay.on{display:block}
+.ov-hd{position:sticky;top:0;background:var(--bg);border-bottom:1px solid var(--border);padding:11px 16px;display:flex;align-items:center;gap:10px;z-index:10}
+.back-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:7px 13px;font-size:13px;cursor:pointer;color:var(--text2);white-space:nowrap;min-height:36px}
+.ov-title{font-size:14px;font-weight:700;color:var(--text);flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ov-nav{display:flex;gap:6px;flex-shrink:0}
+.nav-btn{background:none;border:1px solid var(--border);border-radius:8px;padding:7px 10px;font-size:13px;cursor:pointer;color:var(--text2);min-height:36px}
+.nav-btn:disabled{opacity:.3;cursor:default}
+.ov-body{padding:14px 16px 56px}
+
+/* ── VOCAB CARDS ── */
+.vcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);margin-bottom:9px;overflow:hidden;transition:border-color .15s}
+.vcard.open{border-color:var(--border-s)}
+.vcard-head{display:flex;align-items:flex-start;gap:10px;padding:13px 14px;cursor:pointer;min-height:72px}
+.vcard-head:active{background:var(--surface2)}
+.vcard-word{flex:1;min-width:0}
+.ven{font-size:16px;font-weight:700;color:var(--text);font-family:'SF Mono',Menlo,Consolas,monospace;line-height:1.2}
+.vipa{font-size:12px;color:var(--text3);margin-top:3px;font-style:italic;letter-spacing:.2px}
+.vcn{font-size:13px;color:var(--text2);margin-top:4px;font-weight:500;line-height:1.4}
+.vcard-right{display:flex;flex-direction:column;align-items:center;gap:8px;flex-shrink:0;padding-top:2px}
+.speak-btn{width:42px;height:42px;border-radius:50%;border:1.5px solid var(--border);background:var(--surface2);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:19px;transition:all .18s;flex-shrink:0}
+.speak-btn.playing{background:var(--abg);border-color:var(--abd);animation:spk .8s ease-in-out infinite}
+@keyframes spk{0%,100%{transform:scale(1)}50%{transform:scale(1.1)}}
+.vstatus{font-size:11px;font-weight:600;padding:4px 8px;border-radius:8px;cursor:pointer;border:1px solid var(--border);background:var(--surface2);color:var(--text3);white-space:nowrap;text-align:center;min-width:52px}
+.vstatus.know{background:var(--gbg);border-color:var(--gbd);color:var(--green)}
+.vstatus.review{background:var(--ambg);border-color:var(--ambd);color:var(--amber)}
+.vcard-body{display:none;padding:0 14px 13px;border-top:1px solid var(--border)}
+.vcard.open .vcard-body{display:block}
+.vctx{font-size:13px;color:var(--text2);line-height:1.6;margin-top:10px;padding:9px 11px;background:var(--surface2);border-radius:8px}
+.vctx strong{color:var(--text);font-weight:600}
+.vex{font-size:12px;color:var(--accent);font-family:'SF Mono',Menlo,Consolas,monospace;margin-top:8px;line-height:1.5;padding:6px 10px;background:var(--abg);border-radius:6px}
+.vex::before{content:'例句 ';font-family:-apple-system,sans-serif;color:var(--text3);font-size:11px;font-style:normal}
+
+/* ── TEMPLATES ── */
+.wsel{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.wsel button{padding:6px 12px;font-size:13px;border:1px solid var(--border);border-radius:20px;background:none;cursor:pointer;color:var(--text2);min-height:34px}
+.wsel button.on{background:var(--abg);color:var(--accent);border-color:var(--abd);font-weight:500}
+.tcard{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:13px 15px;margin-bottom:8px}
+.t-en{font-size:14px;font-weight:500;color:var(--text);font-family:'SF Mono',Menlo,Consolas,monospace;line-height:1.5;margin-bottom:5px}
+.t-cn{font-size:12px;color:var(--text2);margin-bottom:8px}
+.t-foot{display:flex;align-items:center;gap:6px}
+.ttag{font-size:11px;padding:3px 8px;border-radius:6px;background:var(--surface2);color:var(--text3);border:1px solid var(--border);font-weight:500}
+.ttag.safe{background:var(--gbg);color:var(--green);border-color:var(--gbd)}
+.copy-btn{margin-left:auto;font-size:12px;padding:6px 14px;border:1px solid var(--border-s);border-radius:7px;background:none;cursor:pointer;color:var(--text2);min-height:32px}
+.copy-btn:active{background:var(--gbg);color:var(--green);border-color:var(--gbd)}
+
+/* ── QUIZ ── */
+.qwrap{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:16px}
+.qmeta{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.qnum{font-size:12px;color:var(--text3)}
+.qsc{font-size:24px;font-weight:700;color:var(--accent)}
+.pb2{height:5px;background:var(--surface2);border-radius:3px;margin-bottom:14px;overflow:hidden}
+.pf{height:100%;border-radius:3px;background:var(--accent);transition:width .35s}
+.qq{font-size:15px;font-weight:600;color:var(--text);line-height:1.5;margin-bottom:8px}
+.qs{font-size:13px;color:var(--text2);margin-bottom:14px;padding:9px 12px;background:var(--surface2);border-radius:8px;line-height:1.5}
+.opts{display:grid;gap:8px}
+.opt{background:var(--surface2);border:1.5px solid var(--border);border-radius:var(--r);padding:14px;cursor:pointer;font-size:14px;color:var(--text);text-align:left;width:100%;min-height:48px;line-height:1.4}
+.opt:active{transform:scale(.98)}
+.opt.ok{background:var(--gbg);border-color:var(--gbd);color:var(--green)}
+.opt.no{background:var(--rbg);border-color:var(--rbd);color:var(--red)}
+.result{margin-top:12px;padding:12px 14px;border-radius:var(--r);font-size:13px;line-height:1.7;display:none}
+.result.show{display:block}
+.result.ok{background:var(--gbg);color:var(--green)}.result.no{background:var(--rbg);color:var(--red)}
+.nxt{width:100%;margin-top:12px;padding:14px;background:var(--accent);border:none;border-radius:var(--r);font-size:15px;cursor:pointer;color:#fff;font-weight:600;display:none;min-height:48px}
+.nxt.show{display:block}.nxt:active{opacity:.85}
+
+/* ── DAILY ── */
+.today-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:14px 16px;margin-bottom:10px}
+.today-card h3{font-size:15px;font-weight:600;margin-bottom:10px}
+.di{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-bottom:1px solid var(--border)}
+.di:last-child{border-bottom:none}
+.chk{width:26px;height:26px;border:2px solid var(--border-s);border-radius:7px;cursor:pointer;flex-shrink:0;display:flex;align-items:center;justify-content:center;margin-top:1px;transition:all .18s;font-size:15px}
+.chk.done{background:var(--gbg);border-color:var(--gbd);color:var(--green)}
+.di-txt{font-size:13px;color:var(--text);line-height:1.5}.di-txt.done{color:var(--text3);text-decoration:line-through}
+.di-meta{font-size:11px;color:var(--text3);margin-top:2px}
+
+/* ── CMD BOX ── */
+.cmd{background:var(--surface2);border:1px solid var(--border);border-radius:var(--r);padding:13px 14px;margin-bottom:8px}
+.cmd-lbl{font-size:11px;color:var(--text3);margin-bottom:6px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.cmd-en{font-family:'SF Mono',Menlo,Consolas,monospace;font-size:13px;color:var(--text);line-height:1.7;margin-bottom:5px}
+.cmd-cn{font-size:12px;color:var(--text2);margin-bottom:8px;line-height:1.5}
+.cmd-copy{width:100%;padding:11px;background:none;border:1.5px solid var(--border-s);border-radius:8px;font-size:13px;cursor:pointer;color:var(--text2);min-height:44px}
+.cmd-copy:active{background:var(--gbg);color:var(--green);border-color:var(--gbd)}
+
+/* ── REVIEW ── */
+.rev-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:16px;margin-bottom:10px}
+.rev-card h3{font-size:14px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;justify-content:space-between}
+.rev-prog{font-size:12px;font-weight:400;color:var(--text3)}
+.rev-block{text-align:center;padding:20px 0 14px}
+.rev-en{font-size:26px;font-weight:700;color:var(--text);font-family:'SF Mono',Menlo,Consolas,monospace}
+.rev-ipa{font-size:14px;color:var(--text3);margin-top:5px;font-style:italic}
+.rev-cn{font-size:15px;color:var(--text2);margin-top:8px;font-weight:500}
+.rev-acts{display:flex;gap:8px;margin-top:14px}
+.rev-acts button{flex:1;padding:12px 6px;border-radius:var(--r);font-size:13px;cursor:pointer;font-weight:500;border:1.5px solid;min-height:46px}
+.r-spk{background:var(--abg);border-color:var(--abd);color:var(--accent)}
+.r-know{background:var(--gbg);border-color:var(--gbd);color:var(--green)}
+.r-again{background:var(--ambg);border-color:var(--ambd);color:var(--amber)}
+.rev-acts button:active{opacity:.8}
+
+/* ── SHARED ── */
+.tip{background:var(--abg);border:1px solid var(--abd);border-radius:var(--r);padding:11px 14px;font-size:13px;color:var(--accent);line-height:1.6;margin-top:10px}
+.warn{background:var(--ambg);border:1px solid var(--ambd);border-radius:var(--r);padding:10px 14px;font-size:13px;color:var(--amber);line-height:1.6;margin-bottom:12px}
+.goal-box{background:var(--abg);border:1px solid var(--abd);border-radius:var(--r);padding:12px 14px;font-size:13px;color:var(--accent);line-height:1.6;margin-bottom:12px}
+.complete-btn{width:100%;margin-top:16px;padding:15px;background:var(--green);border:none;border-radius:var(--r);font-size:15px;cursor:pointer;color:#fff;font-weight:600;min-height:50px}
+.complete-btn:active{opacity:.85}
+.complete-btn.done{background:var(--surface2);color:var(--green);border:2px solid var(--gbd)}
+.wk-nav{display:flex;gap:8px;margin-top:12px}
+.wk-nav button{flex:1;padding:13px 8px;background:none;border:1.5px solid var(--border-s);border-radius:var(--r);font-size:13px;cursor:pointer;color:var(--text2);min-height:46px;line-height:1.3}
+.wk-nav button:disabled{opacity:.3;cursor:default}
+.wk-nav button:not(:disabled):active{background:var(--surface2)}
+
+/* ── DEPLOY GUIDE ── */
+.deploy-box{background:var(--surface);border:1px solid var(--border);border-radius:var(--rc);padding:16px;margin-bottom:10px}
+.deploy-box h3{font-size:14px;font-weight:600;margin-bottom:10px}
+.deploy-step{display:flex;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);align-items:flex-start}
+.deploy-step:last-child{border-bottom:none}
+.step-n{width:24px;height:24px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px}
+.step-txt{font-size:13px;color:var(--text);line-height:1.6}
+.step-txt code{font-family:'SF Mono',Menlo,monospace;background:var(--surface2);border:1px solid var(--border);border-radius:4px;padding:1px 5px;font-size:12px;color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="app">
+<div class="hd">
+  <div class="hrow"><h1>AI英语学习工具</h1><span class="wbadge" id="headerBadge">推荐第1周</span></div>
+  <p>0基础 · 专学Claude/Codex操作英文 · 每天20–30分钟</p>
+</div>
+<div id="ttsNotice" class="notice"></div>
+<div class="stat-row">
+  <div class="stat"><div class="stat-n" id="sDay">0</div><div class="stat-l">累计天数</div></div>
+  <div class="stat"><div class="stat-n" id="sDone">0</div><div class="stat-l">已完成周</div></div>
+  <div class="stat"><div class="stat-n" id="sKnow">0</div><div class="stat-l">已认识词</div></div>
+</div>
+
+<!-- 8周路线 -->
+<div id="plan" class="pane on">
+  <div class="sec">阶段一 · 第1–2周 · 界面与权限</div>
+  <div class="wlist" id="wl1"></div>
+  <div class="sec">阶段二 · 第3–4周 · Prompt指令</div>
+  <div class="wlist" id="wl2"></div>
+  <div class="sec">阶段三 · 第5–6周 · Claude Code</div>
+  <div class="wlist" id="wl3"></div>
+  <div class="sec">阶段四 · 第7–8周 · 综合实战</div>
+  <div class="wlist" id="wl4"></div>
+  <div class="tip">全部8周随时可进入 · 点卡片开始学习 · 🔊 每个词都有美式发音</div>
+</div>
+
+<!-- 词汇库 -->
+<div id="vocab" class="pane">
+  <div class="wsel" id="vsel"></div>
+  <div id="vgrid"></div>
+  <div class="tip" style="margin-top:10px">点卡片展开详情 · 🔊 听美式发音 · 点状态标签追踪进度</div>
+</div>
+
+<!-- 指令模板 -->
+<div id="tmpl" class="pane">
+  <div class="wsel" id="tsel"></div>
+  <div id="tlist"></div>
+  <div class="tip">点复制直接粘贴到Claude · 绿色=安全指令</div>
+</div>
+
+<!-- 测评 -->
+<div id="quiz" class="pane">
+  <div class="qmeta"><span class="qnum">综合测评 · 8道题</span><span class="qsc" id="qscore">0 / 8</span></div>
+  <div class="pb2"><div class="pf" id="qpf" style="width:0%"></div></div>
+  <div class="qwrap">
+    <div class="qq" id="qq"></div>
+    <div class="qs" id="qs"></div>
+    <div class="opts" id="qo"></div>
+    <div class="result" id="qr"></div>
+    <button class="nxt" id="qn" onclick="nextQ()">下一题 →</button>
+  </div>
+</div>
+
+<!-- 今日打卡 -->
+<div id="daily" class="pane">
+  <div class="today-card">
+    <h3 id="dailyTitle">📅 今日任务</h3>
+    <div id="tasks"></div>
+  </div>
+  <div class="sec">今日复习 · 5个词</div>
+  <div class="rev-card">
+    <h3>🔁 今日复习<span class="rev-prog" id="revProg"></span></h3>
+    <div id="revArea"></div>
+  </div>
+  <div class="sec">今天的实操指令</div>
+  <div class="cmd">
+    <div class="cmd-lbl">复制发给 Claude</div>
+    <div class="cmd-en">Hello! Please explain what "New Chat", "Regenerate" and "Settings" mean, in simple Chinese.</div>
+    <div class="cmd-cn">请用简单中文解释这三个词是什么意思。</div>
+    <button class="cmd-copy" onclick='cp(this,"Hello! Please explain what \"New Chat\", \"Regenerate\" and \"Settings\" mean, in simple Chinese.")'>📋 复制指令</button>
+  </div>
+</div>
+</div><!-- /app -->
+
+<!-- 周详情 overlay -->
+<div class="overlay" id="wkOverlay">
+  <div class="ov-hd">
+    <button class="back-btn" onclick="closeWeek()">← 返回</button>
+    <span class="ov-title" id="ovTitle"></span>
+    <div class="ov-nav">
+      <button class="nav-btn" id="prevBtn" onclick="switchWeek(-1)">‹</button>
+      <button class="nav-btn" id="nextBtn" onclick="switchWeek(1)">›</button>
+    </div>
+  </div>
+  <div class="ov-body" id="ovBody"></div>
+</div>
+
+<!-- Bottom Nav -->
+<nav class="bnav">
+  <button class="on" onclick="tab('plan',this)"><span class="ico">📅</span>8周路线</button>
+  <button onclick="tab('vocab',this)"><span class="ico">📖</span>词汇库</button>
+  <button onclick="tab('tmpl',this)"><span class="ico">📋</span>指令模板</button>
+  <button onclick="tab('quiz',this)"><span class="ico">✅</span>每周测评</button>
+  <button onclick="tab('daily',this)"><span class="ico">⏰</span>今日打卡</button>
+</nav>
+
+<script>
+'use strict';
+// ════════════════════════════════════════════
+// TTS
+// ════════════════════════════════════════════
+let _voice=null,_playing=null,_playingBtn=null,_ttsOk=false;
+
+function initTTS(){
+  if(!window.speechSynthesis){notice('当前浏览器不支持语音功能，建议使用 Chrome 或 Safari。');return;}
+  function load(){
+    const vs=speechSynthesis.getVoices();
+    if(!vs.length)return;
+    _voice=vs.find(v=>v.lang==='en-US'&&v.localService)||
+           vs.find(v=>v.lang==='en-US')||
+           vs.find(v=>v.lang.startsWith('en-US'))||
+           vs.find(v=>v.lang.startsWith('en'))||null;
+    _ttsOk=true;
+    if(_voice&&!_voice.lang.startsWith('en-US'))
+      notice('未检测到美式英语语音，已使用：'+_voice.lang+'（'+_voice.name+'）');
+    else if(!_voice)
+      notice('未检测到任何英文语音，发音功能不可用。请检查系统语音设置。');
+  }
+  speechSynthesis.onvoiceschanged=load;
+  load();
+}
+
+function speak(word,btn){
+  if(!window.speechSynthesis){notice('浏览器不支持语音功能。');return;}
+  if(!_ttsOk){
+    // try lazy load
+    const vs=speechSynthesis.getVoices();
+    if(vs.length){initTTS();}
+  }
+  // stop current
+  if(_playingBtn){_playingBtn.classList.remove('playing');_playingBtn.textContent='🔊';}
+  if(_playing===word&&speechSynthesis.speaking){speechSynthesis.cancel();_playing=null;_playingBtn=null;return;}
+  speechSynthesis.cancel();
+  _playing=word;_playingBtn=btn;
+  if(btn){btn.classList.add('playing');btn.textContent='⏸';}
+  const u=new SpeechSynthesisUtterance(word);
+  if(_voice)u.voice=_voice;
+  u.lang='en-US';u.rate=0.8;u.pitch=1;
+  const done=()=>{_playing=null;if(btn){btn.classList.remove('playing');btn.textContent='🔊';}};
+  u.onend=done;u.onerror=done;
+  // iOS requires utterance to be started inside user gesture — already is since speak() is called from onclick
+  speechSynthesis.speak(u);
+}
+
+function notice(msg){const el=document.getElementById('ttsNotice');el.textContent=msg;el.classList.add('show');}
+
+// ════════════════════════════════════════════
+// PROGRESS (localStorage)
+// ════════════════════════════════════════════
+const PKEY='aiEng_v3';
+function lp(){try{return JSON.parse(localStorage.getItem(PKEY)||'{}')}catch{return{}}}
+function sp(p){localStorage.setItem(PKEY,JSON.stringify(p))}
+function gp(){return lp()}
+
+function markVisited(n){const p=lp();if(!p.v)p.v={};p.v[n]=1;if(!p.sd)p.sd=Date.now();sp(p);}
+function markDone(n){const p=lp();if(!p.d)p.d={};p.d[n]=1;if(!p.v)p.v={};p.v[n]=1;sp(p);}
+function isV(n){const p=gp();return !!(p.v&&p.v[n]);}
+function isD(n){const p=gp();return !!(p.d&&p.d[n]);}
+
+// word status key = just v.en (no prefix, consistent everywhere)
+function wSt(en){const p=gp();return p.ws&&p.ws[en];}
+function setWSt(en,st){const p=lp();if(!p.ws)p.ws={};if(st)p.ws[en]=st;else delete p.ws[en];sp(p);updStats();}
+function knownCount(){return Object.values(gp().ws||{}).filter(v=>v==='k').length;}
+function reviewList(){return Object.entries(gp().ws||{}).filter(([,v])=>v==='r').map(([k])=>k);}
+
+// ════════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════════
+const WM=[
+  {n:1,ph:'bl',ttl:'Claude/Codex 界面词',wc:14},
+  {n:2,ph:'bl',ttl:'权限·额度·文件操作词',wc:12},
+  {n:3,ph:'ba',ttl:'基础 Prompt 句式',wc:12},
+  {n:4,ph:'ba',ttl:'结构化输出指令',wc:10},
+  {n:5,ph:'bp',ttl:'Claude Code 文件与命令词',wc:14},
+  {n:6,ph:'bp',ttl:'调试与报错英文',wc:12},
+  {n:7,ph:'bg',ttl:'真实工作场景综合模拟',wc:10},
+  {n:8,ph:'bg',ttl:'综合复盘·建立个人指令库',wc:8},
+];
+
+// vocab: en, ipa, cn, ctx, ex
+const WD={
+1:{goal:'能看懂 Claude/Codex 所有基础按钮、界面提示和弹窗文字。',
+vocab:[
+{en:'New Chat',ipa:'/njuː tʃæt/',cn:'新建对话',ctx:'点击 New Chat 会清空当前历史，开始全新对话。',ex:'Click New Chat to start a fresh conversation.'},
+{en:'message',ipa:'/ˈmɛsɪdʒ/',cn:'消息；你发给 Claude 的每一条话',ctx:'你在输入框里打的每一段文字都叫一条 message。',ex:'Your message was sent to Claude.'},
+{en:'upload',ipa:'/ˈʌpˌloʊd/',cn:'上传文件',ctx:'Upload 是把你电脑上的文件传到 Claude，让它分析内容。',ex:'Upload a PDF to analyze it with Claude.'},
+{en:'file',ipa:'/faɪl/',cn:'文件（文档、图片、PDF等）',ctx:'文档、图片、PDF 都叫 file。Claude 可以读取 file 里的内容。',ex:'Select the file you want to share with Claude.'},
+{en:'model',ipa:'/ˈmɑːdl/',cn:'AI模型版本',ctx:'Claude 有不同的 model，越强的能力越强但消耗额度也更多。',ex:'Switch to a more powerful model for complex tasks.'},
+{en:'usage',ipa:'/ˈjuːsɪdʒ/',cn:'已使用的额度量',ctx:'Usage 显示你今天或这个月已经用了多少消息额度。',ex:'Check your usage to see how many messages remain.'},
+{en:'limit',ipa:'/ˈlɪmɪt/',cn:'上限；最多能用多少',ctx:'Claude 免费账户有消息 limit，用完了要等重置或升级。',ex:"You've reached the message limit. Try again later."},
+{en:'error',ipa:'/ˈɛrər/',cn:'错误；出了问题',ctx:'Claude 遇到问题无法回复时显示 error，通常刷新或重试可解决。',ex:'An error occurred. Please refresh and try again.'},
+{en:'settings',ipa:'/ˈsɛtɪŋz/',cn:'设置页面',ctx:'Settings 里可以切换 model、查看额度、管理连接器和隐私选项。',ex:'Open Settings to change your model or preferences.'},
+{en:'warning',ipa:'/ˈwɔːrnɪŋ/',cn:'警告提示；危险操作前的提醒',ctx:'Warning 出现时要仔细阅读，通常是要删除数据或执行危险操作。',ex:'Warning: this action will permanently delete your data.'},
+{en:'send',ipa:'/sɛnd/',cn:'发送消息',ctx:'输入完指令后点 Send 或按 Enter 把消息发给 Claude。',ex:'Press Enter or click Send to submit your message.'},
+{en:'stop',ipa:'/stɒp/',cn:'停止生成',ctx:'Claude 正在回复时点 Stop 可以立刻中断，节省时间。',ex:'Click Stop to interrupt Claude if the response is too long.'},
+{en:'copy',ipa:'/ˈkɒpi/',cn:'复制文字',ctx:'点击回复旁的 Copy 可以复制 Claude 的整段回答到剪贴板。',ex:'Click Copy to save the answer to your clipboard.'},
+{en:'regenerate',ipa:'/riːˈdʒɛnəreɪt/',cn:'重新生成；让 Claude 再答一次',ctx:'觉得 Claude 的回答不够好时，点 Regenerate 会生成新版本。',ex:'Click Regenerate to get a different response.'},
+],
+templates:[
+{en:'Hello! Please help me.',cn:'你好！请帮助我。',tag:'入门',safe:false},
+{en:'Please explain this in simple Chinese.',cn:'请用简单中文解释这个。',tag:'通用',safe:false},
+{en:'What does this button mean?',cn:'这个按钮是什么意思？',tag:'界面',safe:false},
+],
+tasks:[
+{txt:'打开 Claude，找到 New Chat / Send / Stop / Copy / Settings 按钮在哪里',meta:'实际对照界面找一遍'},
+{txt:'点下方「词汇库」，展开每张卡片，点 🔊 听美式发音',meta:'先听懂，不需要会说'},
+{txt:'复制今日实操指令，粘贴到 Claude 发送，看 Claude 怎么回复',meta:'见下方按钮'},
+],
+cmd:[{lbl:'今日实操',en:'Please explain what "New Chat", "Send", "Stop" and "Settings" mean. Reply in simple Chinese.',cn:'请用简单中文解释这四个按钮是什么意思。'}]
+},
+2:{goal:'能识别风险弹窗，懂得允许/拒绝/稍后的含义，看懂额度和文件提示。',
+vocab:[
+{en:'allow',ipa:'/əˈlaʊ/',cn:'允许；点击后授予访问权限',ctx:'权限弹窗里点 Allow 表示同意让 Claude 或连接器执行该操作。',ex:'Click Allow to give Claude access to your files.'},
+{en:'deny',ipa:'/dɪˈnaɪ/',cn:'拒绝；不给权限',ctx:'点 Deny 表示拒绝该权限请求，Claude 将无法执行对应操作。',ex:'Click Deny to block this permission request.'},
+{en:'permission',ipa:'/pərˈmɪʃən/',cn:'权限；执行某操作的许可',ctx:'Claude 或 Codex 想读取文件、运行命令时，通常会先请求 permission。',ex:'Ask for permission before running any commands.'},
+{en:'reset',ipa:'/riːˈsɛt/',cn:'重置；恢复到初始状态',ctx:'Usage reset 表示每月额度已重置，可以重新使用。',ex:'Your monthly usage limit resets on the 1st.'},
+{en:'billing',ipa:'/ˈbɪlɪŋ/',cn:'账单；付费管理页面',ctx:'在 Settings → Billing 可以查看订阅计划、消费记录和剩余额度。',ex:'Go to Billing to check your subscription and usage.'},
+{en:'attachment',ipa:'/əˈtætʃmənt/',cn:'附件；上传的文件',ctx:'发消息时附带的图片、文档都叫 attachment，Claude 会读取并分析。',ex:'Add an attachment to include a file in your message.'},
+{en:'folder',ipa:'/ˈfoʊldər/',cn:'文件夹',ctx:'Claude Code 操作时，folder 是存放项目文件的目录，要告诉它只在哪个 folder 里操作。',ex:'Only work inside the specified project folder.'},
+{en:'project',ipa:'/ˈprɒdʒɛkt/',cn:'项目；工作区',ctx:'Claude 的 Project 功能可以让多次对话共享同一个上下文和文件。',ex:'Create a new project to organize your work.'},
+{en:'session',ipa:'/ˈsɛʃən/',cn:'当前会话；这次对话',ctx:'Session 是你当前打开的这次对话，过期后需要重新开始。',ex:'This session will expire soon. Save your work.'},
+{en:'connector',ipa:'/kəˈnɛktər/',cn:'连接器；第三方工具插件',ctx:'Connector 是让 Claude 连接 Google Drive、Slack 等外部工具的插件。',ex:'Enable the Connector to link Claude with external tools.'},
+{en:'skill',ipa:'/skɪl/',cn:'技能；Claude 的功能模块',ctx:'Skill 是 Claude 内置的特定能力模块，例如代码生成、文档分析等。',ex:'Use this Skill to automate document processing.'},
+{en:'output',ipa:'/ˈaʊtˌpʊt/',cn:'输出；Claude 生成的结果',ctx:'Output 是 Claude 根据你的指令生成的回复内容。',ex:'The output will appear below your message.'},
+],
+templates:[
+{en:'Do not make assumptions. Ask me if unclear.',cn:'不要假设，不确定就先问我。',tag:'安全',safe:true},
+{en:'Ask me before taking any action.',cn:'行动之前先问我。',tag:'安全',safe:true},
+{en:'What is my current usage limit?',cn:'我现在的额度上限是多少？',tag:'额度',safe:false},
+],
+tasks:[
+{txt:'在 Claude 设置里找到 Billing 和 Usage 页面，看看自己的额度',meta:'Settings → Billing'},
+{txt:'认识今天的 12 个词，点卡片展开，听 permission/allow/deny 的发音',meta:'见上方词汇区'},
+{txt:'遇到权限弹窗时，先读懂再点：Allow 还是 Deny？',meta:'遇到弹窗不要慌'},
+],
+cmd:[{lbl:'今日实操',en:'If a popup says "Allow this connector to access your files", should I click Allow or Deny? Explain in Chinese.',cn:'如果弹窗说允许连接器访问我的文件，我该点允许还是拒绝？请用中文解释。'}]
+},
+3:{goal:'能用英文写出基础任务指令，让 Claude 完成解释、总结、翻译、改写、提取、对比任务。',
+vocab:[
+{en:'Explain',ipa:'/ɪkˈspleɪn/',cn:'解释；说明是什么意思',ctx:'在指令里写 Explain 让 Claude 把复杂内容讲清楚，通常配合 in simple Chinese 使用。',ex:'Explain this concept in simple Chinese.'},
+{en:'Summarize',ipa:'/ˈsʌməraɪz/',cn:'总结；提炼重点',ctx:'Summarize 让 Claude 把长文章或对话提炼成几句话，不需要逐字翻译。',ex:'Summarize the key points of this document.'},
+{en:'Translate',ipa:'/trænsˈleɪt/',cn:'翻译',ctx:'Translate 后面接 into + 语言，让 Claude 把内容翻成你指定的语言。',ex:'Translate this text into Japanese.'},
+{en:'Rewrite',ipa:'/riːˈraɪt/',cn:'改写；换一种方式表达',ctx:'Rewrite 让 Claude 保留原意但改变表达方式，常用于让文字更自然。',ex:'Rewrite this in a more natural and professional style.'},
+{en:'Extract',ipa:'/ɪkˈstrækt/',cn:'提取；找出特定信息',ctx:'Extract 让 Claude 从大量文字里找出你需要的特定内容，如日期、名字等。',ex:'Extract all dates and names from this document.'},
+{en:'Compare',ipa:'/kəmˈpɛr/',cn:'对比；比较多个选项',ctx:'Compare 让 Claude 分析多个选项的异同，帮你做决定。',ex:'Compare these two options and recommend the better one.'},
+{en:'Create',ipa:'/kriˈeɪt/',cn:'创建；生成新内容',ctx:'Create 后面跟你想要的内容类型，如 Create a table / Create a list。',ex:'Create a table with the extracted information.'},
+{en:'List',ipa:'/lɪst/',cn:'列出；用列表格式呈现',ctx:'List 让 Claude 把信息用编号或符号列出来，更清晰易读。',ex:'List the main points as bullet points.'},
+{en:'Format',ipa:'/ˈfɔːrmæt/',cn:'格式；排版方式',ctx:'Format 告诉 Claude 用什么格式输出，如 table、list、paragraph。',ex:'Format the result as a numbered list.'},
+{en:'key points',ipa:'/kiː pɔɪnts/',cn:'重点；最重要的信息',ctx:'Key points 是文章最核心的内容，让 Claude summarize key points 非常实用。',ex:'Please summarize the key points of this article.'},
+{en:'simple Chinese',ipa:'/ˈsɪmpəl ˈtʃaɪˌniːz/',cn:'简单中文；易懂的中文表达',ctx:'在指令里加 in simple Chinese，让 Claude 用你能看懂的简单中文回复。',ex:'Please explain this in simple Chinese.'},
+{en:'natural style',ipa:'/ˈnætʃərəl staɪl/',cn:'自然的表达方式',ctx:'Natural style 指听起来像真人写的、不生硬的语言风格。',ex:'Rewrite this in a more natural style.'},
+],
+templates:[
+{en:'Explain this in simple Chinese.',cn:'用简单中文解释这个。',tag:'通用',safe:false},
+{en:'Summarize the key points.',cn:'总结重点内容。',tag:'整理',safe:false},
+{en:'Translate this into Japanese.',cn:'翻译成日文。',tag:'翻译',safe:false},
+{en:'Rewrite this in a more natural style.',cn:'改写成更自然的表达。',tag:'改写',safe:false},
+{en:'Create a table with the result.',cn:'把结果整理成表格。',tag:'格式',safe:false},
+{en:'Extract the important information.',cn:'提取重要信息。',tag:'整理',safe:false},
+{en:'Compare these two options.',cn:'对比这两个选项。',tag:'分析',safe:false},
+{en:'List the main points step by step.',cn:'一步一步列出要点。',tag:'格式',safe:false},
+],
+tasks:[
+{txt:'把今天一条真实需求改写成英文指令，发给 Claude 测试',meta:'用上方模板造句'},
+{txt:'认识今天的 12 个词，听 Explain/Summarize/Translate 的发音',meta:'见上方词汇区'},
+{txt:'让 Claude 用 3 种格式输出同一内容：列表/表格/总结段落',meta:'练习控制输出格式'},
+],
+cmd:[{lbl:'今日实操',en:'Summarize the following text in simple Chinese, and create a table with the key points: [粘贴内容]',cn:'用简单中文总结以下内容，并把要点整理成表格：[粘贴内容]'}]
+},
+4:{goal:'让 Claude 输出更可控、更安全、更整齐，学会精准控制 AI 行为的英文句式。',
+vocab:[
+{en:'Do not',ipa:'/duː nɒt/',cn:'不要；禁止做这件事',ctx:'Do not 是指令里最重要的控制词，告诉 Claude 哪些事情不能做。',ex:'Do not modify any files without my confirmation.'},
+{en:'Only',ipa:'/ˈoʊnli/',cn:'只；仅限于',ctx:'Only 限制 Claude 的操作范围，防止它做超出你要求的事。',ex:'Only summarize the content, do not translate it.'},
+{en:'step by step',ipa:'/stɛp baɪ stɛp/',cn:'一步一步地；逐步进行',ctx:'让 Claude step by step 解释或操作，结果更清晰，不容易出错。',ex:'Explain step by step how to set this up.'},
+{en:'in table format',ipa:'/ɪn ˈteɪbəl ˈfɔːrmæt/',cn:'用表格格式输出',ctx:'要求 Claude 把结果整理成表格，更容易对比和阅读。',ex:'Output the results in table format.'},
+{en:'bullet points',ipa:'/ˈbʊlɪt pɔɪnts/',cn:'项目符号列表',ctx:'Bullet points 让 Claude 把内容分项列出，比大段文字更直观。',ex:'List the steps as bullet points.'},
+{en:'confirm',ipa:'/kənˈfɜːrm/',cn:'确认；核实后再继续',ctx:'要求 Claude confirm 某件事，让它在执行前先确认，避免误操作。',ex:'Please confirm before proceeding with any changes.'},
+{en:'assumption',ipa:'/əˈsʌmpʃən/',cn:'假设；未经确认的猜测',ctx:'用 Do not make assumptions 让 Claude 有疑问就先问你，而不是猜测。',ex:'Do not make assumptions. Ask me if anything is unclear.'},
+{en:'action',ipa:'/ˈækʃən/',cn:'行动；具体操作',ctx:'Ask me before taking any action 是 Claude Code 最重要的安全指令之一。',ex:'Ask me before taking any action.'},
+{en:'unclear',ipa:'/ʌnˈklɪər/',cn:'不清楚的；有疑问的',ctx:'告诉 Claude 遇到 unclear 的地方先问你，而不是自己猜。',ex:'Ask me if anything is unclear before proceeding.'},
+{en:'proceed',ipa:'/prəˈsiːd/',cn:'继续；进行下一步',ctx:'Do not proceed 表示不要继续直到你确认。',ex:'Do not proceed without my confirmation.'},
+],
+templates:[
+{en:'Do not make assumptions. Ask me if unclear.',cn:'不要假设，不清楚就先问我。',tag:'安全',safe:true},
+{en:'Ask me before taking any action.',cn:'行动之前先问我。',tag:'安全',safe:true},
+{en:'Reply only in simple Chinese.',cn:'只用简单中文回复。',tag:'语言',safe:false},
+{en:'Do not translate. Only summarize.',cn:'不要翻译，只总结。',tag:'控制',safe:false},
+{en:'Output the result in table format.',cn:'把结果用表格格式输出。',tag:'格式',safe:false},
+{en:'List the steps one by one.',cn:'一步一步列出所有步骤。',tag:'格式',safe:false},
+{en:'Do not proceed without my confirmation.',cn:'没有我的确认不要继续。',tag:'安全',safe:true},
+],
+tasks:[
+{txt:'用 "Do not" 写一条保护自己文件的安全指令，发给 Claude 测试',meta:'练习安全控制指令'},
+{txt:'认识今天的 10 个词，听 assumption/proceed/confirm 的发音',meta:'见上方词汇区'},
+{txt:'让 Claude 用表格 vs 列表两种方式输出同一内容，对比效果',meta:'练习格式控制'},
+],
+cmd:[{lbl:'今日实操',en:'Analyze the text below. Do not translate. Only extract key points and output in table format. Ask me if anything is unclear: [粘贴内容]',cn:'分析以下内容。不要翻译，只提取要点并用表格输出。不清楚就问我：[粘贴内容]'}]
+},
+5:{goal:'看懂项目、文件、脚本相关英文，不再害怕终端，能写出基础安全指令。',
+vocab:[
+{en:'code',ipa:'/koʊd/',cn:'代码；程序语言写成的指令',ctx:'Code 是用编程语言写的指令，Claude Code 可以帮你读取、分析和修改代码。',ex:'Review this code for errors before running it.'},
+{en:'script',ipa:'/skrɪpt/',cn:'脚本；可自动执行的程序文件',ctx:'Script 是一个可以直接运行的程序文件，通常以 .py、.sh 等结尾。',ex:'Do not run this script without my permission.'},
+{en:'file path',ipa:'/faɪl pæθ/',cn:'文件路径；文件在电脑上的位置',ctx:'File path 告诉 Claude 文件在哪里，例如 /Users/name/project/file.txt。',ex:'Use this file path to locate the correct file.'},
+{en:'terminal',ipa:'/ˈtɜːrmɪnəl/',cn:'终端；命令行黑色窗口',ctx:'Terminal 是用文字命令控制电脑的界面，Claude Code 的所有操作都在这里执行。',ex:'Open your terminal and enter the command below.'},
+{en:'command',ipa:'/kəˈmænd/',cn:'命令；在终端里输入的指令',ctx:'Command 是你在 terminal 里输入的操作指令，例如 npm install。',ex:'Enter this command to install the package.'},
+{en:'run',ipa:'/rʌn/',cn:'运行；执行程序或命令',ctx:'Run 表示执行某个命令或程序，在确认安全前不要让 Claude 随意 run。',ex:'Do not run any commands without my approval.'},
+{en:'read',ipa:'/riːd/',cn:'读取；查看文件内容',ctx:'让 Claude Code 先 read 文件是安全操作的第一步，了解现状再行动。',ex:'Read the files in this project first before making changes.'},
+{en:'write',ipa:'/raɪt/',cn:'写入；修改或保存文件',ctx:'Write 表示修改文件内容，这是危险操作，要明确授权后才能执行。',ex:'Do not write to any files yet. Only read them.'},
+{en:'install',ipa:'/ɪnˈstɔːl/',cn:'安装；下载并配置软件包',ctx:'Install 是在系统里安装新的程序或依赖包，可能影响系统环境。',ex:'Install the required dependencies listed in the file.'},
+{en:'dependency',ipa:'/dɪˈpɛndənsi/',cn:'依赖包；程序运行所需的外部库',ctx:'Dependency 是你的项目需要用到的外部代码库，缺少它程序无法运行。',ex:'Check if all dependencies are properly installed.'},
+{en:'config',ipa:'/ˈkɒnfɪɡ/',cn:'配置文件；程序的设置文件',ctx:'Config 文件存储程序的重要设置，修改前要特别小心，建议先备份。',ex:'Do not modify the config file without my permission.'},
+{en:'rollback',ipa:'/ˈroʊlˌbæk/',cn:'回滚；撤销更改回到之前状态',ctx:'Rollback 是出错后恢复到之前版本的操作，是重要的安全保护手段。',ex:'Rollback the changes if anything breaks.'},
+{en:'backup',ipa:'/ˈbækˌʌp/',cn:'备份；保存文件的副本',ctx:'在 Claude 修改任何文件前，先创建 backup 是最重要的安全习惯。',ex:'Create a backup of all files before making any edits.'},
+{en:'edit',ipa:'/ˈɛdɪt/',cn:'编辑；修改文件',ctx:'Edit 和 write 类似，都是修改文件的操作，要谨慎授权。',ex:'Edit only the specific file I mentioned.'},
+],
+templates:[
+{en:'Read the files in this project first.',cn:'先读取这个项目里的文件。',tag:'Claude Code',safe:false},
+{en:'Do not modify any files yet.',cn:'现在还不要修改任何文件。',tag:'安全',safe:true},
+{en:'Only work inside this project folder.',cn:'只在这个项目文件夹内操作。',tag:'安全',safe:true},
+{en:'Do not access files outside this folder.',cn:'不要访问这个文件夹以外的文件。',tag:'安全',safe:true},
+{en:'Create a backup before editing.',cn:'编辑之前先创建备份。',tag:'安全',safe:true},
+{en:'List all files you will change before editing.',cn:'编辑前先列出你要修改的所有文件。',tag:'安全',safe:true},
+{en:'Ask for confirmation before running commands.',cn:'运行命令前先确认。',tag:'安全',safe:true},
+],
+tasks:[
+{txt:'认识终端里最常见的5个词：run/read/write/install/config',meta:'见上方词汇区 · 听发音记住它们'},
+{txt:'在 Claude Code 里发一条"先读文件，不要修改"的指令',meta:'用上方模板复制'},
+{txt:'练习写一条"只在这个文件夹里操作"的安全边界指令',meta:'保护你的文件安全'},
+],
+cmd:[{lbl:'今日实操',en:'Read the files in this project folder first. Do not modify anything yet. List the files you see and summarize what this project does. Ask me before taking any action.',cn:'先读取项目文件，不要修改任何东西。列出你看到的文件并总结项目是做什么的。行动前先问我。'}]
+},
+6:{goal:'能看懂常见报错，能让 AI 用中文解释错误原因，能写出安全的修复指令。',
+vocab:[
+{en:'debug',ipa:'/diːˈbʌɡ/',cn:'调试；找出并修复程序错误',ctx:'Debug 是排查程序问题的过程，让 Claude debug 时要先说明只解释、不修改。',ex:'Debug this error and explain what caused it.'},
+{en:'fix',ipa:'/fɪks/',cn:'修复；解决问题',ctx:'Fix 是修复错误，让 Claude fix 时要先让它告诉你会改哪些地方。',ex:'Fix the issue and show me exactly what you changed.'},
+{en:'test',ipa:'/tɛst/',cn:'测试；验证修复是否有效',ctx:'修复后让 Claude test 验证结果，确认问题真的解决了。',ex:'Test the function after fixing to confirm it works.'},
+{en:'review',ipa:'/rɪˈvjuː/',cn:'审查；检查代码或内容',ctx:'先 review 再执行是安全操作的核心原则，让 Claude 先看不先动。',ex:'Review the code carefully before running it.'},
+{en:'permission denied',ipa:'/pərˈmɪʃən dɪˈnaɪd/',cn:'权限被拒绝；没有执行权限',ctx:'Permission denied 是最常见报错之一，通常需要检查文件权限或加 sudo。',ex:'Error: permission denied. Check your file permissions.'},
+{en:'not found',ipa:'/nɒt faʊnd/',cn:'找不到；文件或路径不存在',ctx:'Not found 说明指定的文件或路径不存在，检查路径是否正确。',ex:'Error: file not found. Please check the path.'},
+{en:'undefined',ipa:'/ˌʌndɪˈfaɪnd/',cn:'未定义；变量或函数未声明',ctx:'Undefined 说明代码里用到了一个还没有定义的变量或函数。',ex:'Error: undefined is not a function. Check your code.'},
+{en:'failed',ipa:'/feɪld/',cn:'失败；操作未成功完成',ctx:'Failed 表示某个操作没有成功执行，需要查看详细错误原因。',ex:'Installation failed. Check the log for details.'},
+{en:'syntax error',ipa:'/ˈsɪntæks ˈɛrər/',cn:'语法错误；代码格式不对',ctx:'Syntax error 是代码写法有问题，通常是少了括号或引号之类的符号。',ex:'SyntaxError: Unexpected token. Check line 42.'},
+{en:'timeout',ipa:'/ˈtaɪmaʊt/',cn:'超时；等待时间太长',ctx:'Timeout 说明操作超过了时间限制，可以重试或检查网络连接。',ex:'Request timeout. Please retry the operation.'},
+{en:'log',ipa:'/lɒɡ/',cn:'日志；程序运行记录',ctx:'Log 文件记录了程序运行的全过程，出错时看 log 能找到原因。',ex:'Check the log file for detailed error information.'},
+{en:'retry',ipa:'/riːˈtraɪ/',cn:'重试；再次尝试',ctx:'遇到临时性错误可以 retry，多次 retry 仍失败则需要排查根本原因。',ex:'An error occurred. Please retry after a moment.'},
+],
+templates:[
+{en:'Explain the error in simple Chinese.',cn:'用简单中文解释这个报错。',tag:'调试',safe:false},
+{en:'Fix the issue and show me what changed.',cn:'修复问题并告诉我改了什么。',tag:'调试',safe:false},
+{en:'Review the code, do not run it yet.',cn:'先审查代码，暂时不要运行。',tag:'安全',safe:true},
+{en:'Do not modify files. Only explain the error.',cn:'不要修改文件，只解释错误原因。',tag:'安全',safe:true},
+{en:'What does this error mean? [粘贴报错]',cn:'这个报错是什么意思？[粘贴报错内容]',tag:'调试',safe:false},
+],
+tasks:[
+{txt:'找一条你之前遇到过的报错，粘贴给我，我帮你解释',meta:'截图或复制报错文字'},
+{txt:'认识今天的 12 个词，听 permission denied/not found/failed 的发音',meta:'见上方词汇区'},
+{txt:'练习写"先解释报错，不要修改文件"的安全调试指令',meta:'用上方模板'},
+],
+cmd:[{lbl:'今日实操',en:'I got this error: [粘贴报错]. Please explain what it means in simple Chinese. Do not modify any files. Only explain the cause and suggest how to fix it.',cn:'我遇到了这个报错：[粘贴报错]。请用简单中文解释原因。不要修改文件，只说明原因和修复建议。'}]
+},
+7:{goal:'在真实使用 Claude/Codex 时，能独立完成基础英文交互，处理文件、资料、图片任务。',
+vocab:[
+{en:'PDF',ipa:'/ˌpiːdiːˈɛf/',cn:'PDF格式文件',ctx:'PDF 是最常上传给 Claude 的文件格式，Claude 可以读取和分析里面的内容。',ex:'Upload this PDF to let Claude analyze its content.'},
+{en:'image',ipa:'/ˈɪmɪdʒ/',cn:'图片',ctx:'Image 是图片文件，Claude 可以识别图片里的文字和内容。',ex:'Analyze this image and describe what you see.'},
+{en:'analyze',ipa:'/ˈænəlaɪz/',cn:'分析；深入理解内容',ctx:'Analyze 让 Claude 对内容进行深度理解，而不只是翻译或总结。',ex:'Analyze this document and identify the main issues.'},
+{en:'classify',ipa:'/ˈklæsɪfaɪ/',cn:'分类；按类别整理',ctx:'Classify 让 Claude 把内容按照某个标准分成不同类别。',ex:'Classify these items into categories.'},
+{en:'organize',ipa:'/ˈɔːrɡənaɪz/',cn:'整理；有序排列内容',ctx:'Organize 让 Claude 把杂乱的信息整理成有结构的格式。',ex:'Organize this information into clear sections.'},
+{en:'structure',ipa:'/ˈstrʌktʃər/',cn:'结构；内容的组织框架',ctx:'要求 Claude 保持原有 structure 或用清晰的 structure 输出结果。',ex:'Keep the original structure when translating.'},
+{en:'category',ipa:'/ˈkætɪɡɔːri/',cn:'类别；分类标签',ctx:'Category 是分类标签，让 Claude 按 category 整理内容更清晰。',ex:'Group the items by category.'},
+{en:'priority',ipa:'/praɪˈɒrɪti/',cn:'优先级；重要程度排序',ctx:'Priority 是重要性排序，让 Claude 按 priority 排列可以帮你先处理最重要的事。',ex:'Sort these tasks by priority, most important first.'},
+{en:'deadline',ipa:'/ˈdɛdˌlaɪn/',cn:'截止日期；最后期限',ctx:'Deadline 是任务必须完成的日期，让 Claude 提取 deadline 帮你掌握时间节点。',ex:'Extract all deadlines from this document.'},
+{en:'task',ipa:'/tæsk/',cn:'任务；需要完成的工作',ctx:'Task 是具体的工作任务，让 Claude 把大项目拆分成小 task 更容易执行。',ex:'Break this project into smaller, manageable tasks.'},
+],
+templates:[
+{en:'Analyze this PDF and summarize the key points in Chinese.',cn:'分析这个PDF并用中文总结要点。',tag:'文件',safe:false},
+{en:'Organize the information into categories.',cn:'把信息按类别整理。',tag:'整理',safe:false},
+{en:'Extract all dates and deadlines from this document.',cn:'从文档中提取所有日期和截止时间。',tag:'提取',safe:false},
+{en:'Translate this document into Chinese, keep the original structure.',cn:'翻译成中文，保留原有结构。',tag:'翻译',safe:false},
+{en:'Break this project into step-by-step tasks.',cn:'把这个项目拆解成一步一步的任务。',tag:'规划',safe:false},
+],
+tasks:[
+{txt:'上传一个真实的 PDF 或图片，用本周模板写指令让 Claude 分析',meta:'练习真实文件处理'},
+{txt:'认识今天的 10 个词，听 analyze/organize/classify 的发音',meta:'见上方词汇区'},
+{txt:'把一个真实工作任务写成英文指令，测试 Claude 能不能执行',meta:'越真实越好'},
+],
+cmd:[{lbl:'今日实操',en:'I will upload a document. Please analyze it, summarize the key points in simple Chinese, and organize the information into categories. Do not make assumptions.',cn:'我会上传一个文档。请分析它，用简单中文总结要点，并按类别整理信息。不要假设。'}]
+},
+8:{goal:'整理8周所有词汇和指令，形成你自己的AI英文操作手册，能独立处理80%常见 AI 任务。',
+vocab:[
+{en:'template',ipa:'/ˈtɛmplɪt/',cn:'模板；可重复使用的指令框架',ctx:'Template 是你保存的常用指令格式，下次遇到同类任务直接套用。',ex:'Save this as a template for future use.'},
+{en:'library',ipa:'/ˈlaɪˌbrɛri/',cn:'库；收藏的资源集合',ctx:'Prompt library 是你收藏的所有有效指令，是学完8周最重要的成果。',ex:'Add this to your personal prompt library.'},
+{en:'workflow',ipa:'/ˈwɜːrkˌfloʊ/',cn:'工作流程；一系列操作步骤',ctx:'Workflow 是完成某项工作的固定流程，可以用 Claude 来优化和自动化。',ex:'Automate this repetitive workflow with Claude.'},
+{en:'optimize',ipa:'/ˈɒptɪmaɪz/',cn:'优化；让结果更好',ctx:'Optimize 你的 prompt 可以让 Claude 给出更精准、更有用的回答。',ex:'Optimize this prompt to get better results.'},
+{en:'version',ipa:'/ˈvɜːrʒən/',cn:'版本号；程序或模型的版本',ctx:'不同 version 的 Claude 能力不同，选对 version 很重要。',ex:'Use the latest version of the model for best results.'},
+{en:'context',ipa:'/ˈkɒntɛkst/',cn:'上下文；对话背景信息',ctx:'Context 是 Claude 理解你问题的背景信息，提供足够的 context 能让回答更准确。',ex:'Provide enough context so Claude understands your situation.'},
+{en:'token',ipa:'/ˈtoʊkən/',cn:'令牌；AI计算文字的单位',ctx:'Token 是 AI 计算文字长度的单位，消息越长用的 token 越多。',ex:'Long responses use more tokens from your limit.'},
+{en:'iteration',ipa:'/ˌɪtəˈreɪʃən/',cn:'迭代；反复调整改进',ctx:'好的 prompt 往往需要多次 iteration 才能完善。',ex:'Iterate on your prompt until you get the desired result.'},
+],
+templates:[
+{en:'You are my AI assistant. Always reply in simple Chinese unless I ask otherwise.',cn:'你是我的AI助手。除非我另外要求，否则始终用简单中文回复。',tag:'个人设定',safe:false},
+{en:'Remember: do not modify files without my confirmation.',cn:'记住：没有我的确认不要修改文件。',tag:'安全',safe:true},
+{en:'Summarize what we\'ve done so far in this conversation.',cn:'总结我们在这次对话中做了什么。',tag:'复盘',safe:false},
+{en:'What are the key things I should remember from today?',cn:'今天有哪些重要的事情我应该记住？',tag:'复盘',safe:false},
+],
+tasks:[
+{txt:'整理你8周学会的所有词汇，把最常用的20个写下来',meta:'建立你的个人词库'},
+{txt:'整理你验证过的指令，保存到手机备忘录或笔记app',meta:'建立你的指令模板库'},
+{txt:'用英文给 Claude 发一条完整的工作指令，测试你的综合能力',meta:'这是你的毕业测试'},
+],
+cmd:[{lbl:'毕业测试',en:'You are my AI assistant. I will give you a document. Please: 1) Summarize in simple Chinese 2) Extract key points in a table 3) List 3 action items. Do not make assumptions. Ask me if unclear.',cn:'你是我的AI助手。我会给你一个文档。请：1）用简单中文总结 2）用表格提取要点 3）列出3个行动项。不要假设，不清楚就问我。'}]
+}};
+
+// flat word list for review (key = v.en, no prefix)
+const ALL_WORDS=[];
+for(let w=1;w<=8;w++) WD[w].vocab.forEach(v=>ALL_WORDS.push({...v,week:w}));
+
+const ALL_VOCAB={
+  '第1–2周 界面词':[...WD[1].vocab,...WD[2].vocab],
+  '第3–4周 Prompt词':[...WD[3].vocab,...WD[4].vocab],
+  '第5–6周 Code词':[...WD[5].vocab,...WD[6].vocab],
+  '第7–8周 综合词':[...WD[7].vocab,...WD[8].vocab],
+};
+const ALL_TMPLS={
+  '第1–2周 入门指令':[...WD[1].templates,...WD[2].templates],
+  '第3–4周 基础指令':[...WD[3].templates,...WD[4].templates],
+  '第5–6周 Code安全指令':[...WD[5].templates,...WD[6].templates],
+  '第7–8周 综合指令':[...WD[7].templates,...WD[8].templates],
+};
+
+// ════════════════════════════════════════════
+// VOCAB CARD HTML
+// ════════════════════════════════════════════
+function vcHTML(v){
+  // key is always just v.en — consistent across all contexts
+  const k=v.en;
+  const st=wSt(k);
+  const stLbl=st==='k'?'已认识':st==='r'?'需复习':'标记';
+  const stCls=st==='k'?'know':st==='r'?'review':'';
+  // escape for onclick attr
+  const safeEn=v.en.replace(/\\/g,'\\\\').replace(/'/g,'&apos;').replace(/"/g,'&quot;');
+  return `<div class="vcard">
+  <div class="vcard-head" onclick="toggleVC(this.parentElement)">
+    <div class="vcard-word">
+      <div class="ven">${v.en}</div>
+      <div class="vipa">${v.ipa||''}</div>
+      <div class="vcn">${v.cn}</div>
+    </div>
+    <div class="vcard-right">
+      <button class="speak-btn" onclick="event.stopPropagation();speak('${safeEn}',this)" aria-label="听发音">🔊</button>
+      <span class="vstatus ${stCls}" onclick="event.stopPropagation();cycleWSt('${safeEn}',this)">${stLbl}</span>
+    </div>
+  </div>
+  <div class="vcard-body">
+    <div class="vctx"><strong>AI场景：</strong>${v.ctx}</div>
+    <div class="vex">${v.ex}</div>
+  </div>
+</div>`;
+}
+
+function toggleVC(el){el.classList.toggle('open');}
+
+function cycleWSt(en,el){
+  const cur=wSt(en);
+  const next=!cur?'k':cur==='k'?'r':null;
+  setWSt(en,next);
+  el.textContent=next==='k'?'已认识':next==='r'?'需复习':'标记';
+  el.className='vstatus'+(next?' '+(next==='k'?'know':'review'):'');
+  // refresh plan card word count
+  refreshPlanCards();
+}
+
+// ════════════════════════════════════════════
+// PLAN CARDS
+// ════════════════════════════════════════════
+let curWeek=null, scrollY=0;
+
+function renderPlanCards(){
+  [[1,2],[3,4],[5,6],[7,8]].forEach((g,i)=>{
+    document.getElementById('wl'+(i+1)).innerHTML=g.map(cardHTML).join('');
+  });
+}
+function cardHTML(n){
+  const m=WM[n-1];
+  const done=isD(n),vis=isV(n);
+  const isRec=(()=>{for(let i=1;i<=8;i++){if(!isD(i))return i===n;}return false;})();
+  const pill=done?`<span class="pill p-done">✓ 已完成</span>`:
+    vis?`<span class="pill p-ing">继续学习</span>`:
+    isRec?`<span class="pill pb">⭐ 推荐</span>`:
+    `<span class="pill pgr">未开始</span>`;
+  const known=WD[n].vocab.filter(v=>wSt(v.en)==='k').length;
+  const cls=done?'wrow done-card':'wrow '+m.ph;
+  const ico=done?'✅':'›';
+  return `<div class="${cls}" onclick="openWeek(${n})">
+  <div class="wrow-info">
+    <div class="wrow-top"><span class="wrow-num">第${n}周</span>${pill}</div>
+    <h3>${m.ttl}</h3>
+    <div class="wrow-sub">${m.wc}个词 · 已认识 ${known} / ${m.wc}</div>
+  </div>
+  <div class="wrow-right">${ico}</div>
+</div>`;
+}
+function refreshPlanCards(){renderPlanCards();}
+
+// ════════════════════════════════════════════
+// OVERLAY
+// ════════════════════════════════════════════
+function openWeek(n){
+  scrollY=window.scrollY;
+  markVisited(n);curWeek=n;
+  renderOv(n);
+  document.getElementById('wkOverlay').classList.add('on');
+  document.getElementById('wkOverlay').scrollTop=0;
+  refreshPlanCards();updHeader();
+}
+function closeWeek(){
+  window.speechSynthesis&&speechSynthesis.cancel();
+  document.getElementById('wkOverlay').classList.remove('on');
+  curWeek=null;window.scrollTo(0,scrollY);
+}
+function switchWeek(d){
+  const nx=curWeek+d;if(nx<1||nx>8)return;
+  window.speechSynthesis&&speechSynthesis.cancel();
+  markVisited(nx);curWeek=nx;renderOv(nx);
+  document.getElementById('wkOverlay').scrollTop=0;
+  refreshPlanCards();
+}
+
+function renderOv(n){
+  const d=WD[n],m=WM[n-1];
+  document.getElementById('ovTitle').textContent=`第${n}周 · ${m.ttl}`;
+  document.getElementById('prevBtn').disabled=(n===1);
+  document.getElementById('nextBtn').disabled=(n===8);
+  const done=isD(n);
+  const warnHtml=(!isD(n-1)&&n>1)?`<div class="warn">💡 建议先完成第${n-1}周内容，学习效果更好——当然也可以自由探索！</div>`:'';
+
+  let vH=`<div class="sec">本周词汇 · 点卡片展开 · 🔊 听美式发音</div>`;
+  d.vocab.forEach(v=>{vH+=vcHTML(v);});
+
+  let tH=`<div class="sec" style="margin-top:18px">本周指令模板</div>`;
+  d.templates.forEach(t=>{
+    const esc=escAttr(t.en);
+    tH+=`<div class="tcard"><div class="t-en">${t.en}</div><div class="t-cn">${t.cn}</div><div class="t-foot"><span class="ttag${t.safe?' safe':''}">${t.tag}</span><button class="copy-btn" onclick="cp(this,'${esc}')">复制</button></div></div>`;
+  });
+
+  let tkH=`<div class="sec" style="margin-top:18px">本周每日任务</div><div style="background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:14px 16px">`;
+  d.tasks.forEach((t,i)=>{
+    const dk=getTaskD(n,i);
+    tkH+=`<div class="di"><div class="chk${dk?' done':''}" onclick="ovTog(${n},${i},this)">${dk?'✓':''}</div><div><div class="di-txt${dk?' done':''}" id="dt_${n}_${i}">${t.txt}</div><div class="di-meta">${t.meta}</div></div></div>`;
+  });
+  tkH+=`</div>`;
+
+  let cH=`<div class="sec" style="margin-top:18px">今日实操指令</div>`;
+  d.cmd.forEach(c=>{
+    cH+=`<div class="cmd"><div class="cmd-lbl">${c.lbl}</div><div class="cmd-en">${c.en}</div><div class="cmd-cn">${c.cn}</div><button class="cmd-copy" onclick="cp(this,'${escAttr(c.en)}')">📋 复制指令</button></div>`;
+  });
+
+  const complH=`<button class="complete-btn${done?' done':''}" id="cbtn" onclick="completeW(${n})">${done?'✅ 本周已完成':'标记本周完成 ✓'}</button>`;
+  const navH=`<div class="wk-nav">
+    <button ${n===1?'disabled':''} onclick="switchWeek(-1)">‹ 上一周${n>1?' · 第'+(n-1)+'周':''}</button>
+    <button ${n===8?'disabled':''} onclick="switchWeek(1)">下一周${n<8?' · 第'+(n+1)+'周':''} ›</button>
+  </div>`;
+
+  document.getElementById('ovBody').innerHTML=
+    `<div class="goal-box">🎯 本周目标：${d.goal}</div>`+
+    warnHtml+vH+tH+tkH+cH+complH+navH;
+}
+
+function completeW(n){
+  markDone(n);
+  const b=document.getElementById('cbtn');
+  if(b){b.className='complete-btn done';b.textContent='✅ 本周已完成';}
+  refreshPlanCards();updHeader();updStats();
+}
+function getTaskD(wk,i){const p=gp();return !!(p.tk&&p.tk[wk+'_'+i]);}
+function ovTog(n,i,chkEl){
+  const p=lp();if(!p.tk)p.tk={};
+  const k=n+'_'+i;p.tk[k]=!p.tk[k];sp(p);
+  const done=p.tk[k];
+  chkEl.classList.toggle('done',done);chkEl.textContent=done?'✓':'';
+  const t=document.getElementById('dt_'+n+'_'+i);
+  if(t)t.className='di-txt'+(done?' done':'');
+}
+
+// ════════════════════════════════════════════
+// HEADER + STATS
+// ════════════════════════════════════════════
+function updHeader(){
+  let rec=1;for(let i=1;i<=8;i++){if(!isD(i)){rec=i;break;}}
+  const doneAll=Object.keys(gp().d||{}).length===8;
+  document.getElementById('headerBadge').textContent=doneAll?'全部完成 🎉':`推荐第${rec}周`;
+}
+function updStats(){
+  const p=gp();
+  document.getElementById('sDay').textContent=p.days||0;
+  document.getElementById('sDone').textContent=Object.keys(p.d||{}).length;
+  document.getElementById('sKnow').textContent=knownCount();
+}
+
+// ════════════════════════════════════════════
+// TABS
+// ════════════════════════════════════════════
+function tab(id,btn){
+  document.querySelectorAll('.pane').forEach(p=>p.classList.remove('on'));
+  document.querySelectorAll('.bnav button').forEach(b=>b.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  btn.classList.add('on');
+  window.scrollTo(0,0);
+  if(id==='vocab')renderGVocab();
+  if(id==='daily'){renderTasks();renderReview();}
+}
+
+// ════════════════════════════════════════════
+// VOCAB TAB
+// ════════════════════════════════════════════
+function renderVsel(){
+  const sel=document.getElementById('vsel');
+  const keys=Object.keys(ALL_VOCAB);
+  sel.innerHTML=keys.map((k,i)=>`<button class="${i===0?'on':''}" onclick="loadVocab('${k}',this)">${k}</button>`).join('');
+  loadVocab(keys[0],sel.children[0]);
+}
+function loadVocab(wk,btn){
+  document.querySelectorAll('#vsel button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('vgrid').innerHTML=ALL_VOCAB[wk].map(vcHTML).join('');
+}
+function renderGVocab(){
+  const active=document.querySelector('#vsel button.on');
+  if(active)document.getElementById('vgrid').innerHTML=ALL_VOCAB[active.textContent].map(vcHTML).join('');
+}
+
+// ════════════════════════════════════════════
+// TEMPLATE TAB
+// ════════════════════════════════════════════
+function renderTsel(){
+  const sel=document.getElementById('tsel');
+  const keys=Object.keys(ALL_TMPLS);
+  sel.innerHTML=keys.map((k,i)=>`<button class="${i===0?'on':''}" onclick="loadTmpl('${k}',this)">${k}</button>`).join('');
+  loadTmpl(keys[0],sel.children[0]);
+}
+function loadTmpl(wk,btn){
+  document.querySelectorAll('#tsel button').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on');
+  document.getElementById('tlist').innerHTML=ALL_TMPLS[wk].map(t=>{
+    const esc=escAttr(t.en);
+    return `<div class="tcard"><div class="t-en">${t.en}</div><div class="t-cn">${t.cn}</div><div class="t-foot"><span class="ttag${t.safe?' safe':''}">${t.tag}</span><button class="copy-btn" onclick="cp(this,'${esc}')">复制</button></div></div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════════
+// QUIZ
+// ════════════════════════════════════════════
+const QS=[
+  {q:"你看到 'Usage limit reached'，这是什么意思？",s:"Claude 不回复了，显示这条提示",opts:["模型已更换","额度用完了","文件上传失败","权限被拒绝"],a:1,exp:"✅ 对！Usage=使用量，limit=上限，reached=到达了。今天的消息额度用完了，等重置就好。"},
+  {q:"权限弹窗出现了 'Allow' 和 'Deny'，你想让 Claude 访问你的文件，点哪个？",s:"你正在给 Claude 上传文件，弹出了权限确认框",opts:["Deny","Reset","Allow","Warning"],a:2,exp:"✅ 正确！Allow=允许，Deny=拒绝。想让 Claude 访问就点 Allow。"},
+  {q:"'Your session will expire soon' 是什么意思？",s:"你正在和 Claude 对话，突然出现这条提示",opts:["文件上传失败","账号被锁定","当前对话快过期了","网络断开"],a:2,exp:"✅ 对！session=本次会话，expire=过期，soon=快了。当前对话快到时间了，刷新或重新开始。"},
+  {q:"你想让 Claude 总结一篇文章的重点，用哪个词开头？",s:"你有一篇很长的文章，想让 Claude 帮你抓重点",opts:["Translate","Rewrite","Summarize","Compare"],a:2,exp:"✅ 太棒了！Summarize=总结摘要。写 'Summarize the key points' 就对了！"},
+  {q:"'Do not modify any files yet' 这条指令是什么意思？",s:"你刚给 Claude Code 发了这条消息",opts:["立刻修改所有文件","先不要修改任何文件","删除多余的文件","创建新的文件"],a:1,exp:"✅ 正确！Do not=不要，modify=修改，yet=还/现在。这是最重要的 Claude Code 安全指令！"},
+  {q:"报错出现了 'permission denied'，是什么意思？",s:"你在终端运行命令，出现了这个报错",opts:["文件找不到","网络断开","权限不够被拒绝","命令格式错误"],a:2,exp:"✅ 对！permission=权限，denied=被拒绝。你没有执行这个操作的权限。"},
+  {q:"你想让 Claude 先检查代码、暂时不要运行，哪条指令最安全？",s:"你刚写好一段代码，想先让 Claude 看看",opts:["Run the code now.","Review the code, do not run it yet.","Fix and run automatically.","Install all dependencies."],a:1,exp:"✅ 完美！Review=审查，do not run it yet=暂时不要运行。先看再做！"},
+  {q:"'billing' 在 Claude 设置页面里是什么意思？",s:"你在 Claude 设置里看到了这个菜单",opts:["调试工具","账单/付费管理","文件上传","模型选择"],a:1,exp:"✅ 对！billing=账单，在这里可以查看订阅计划、消费记录和额度情况。"},
+];
+let qIdx=0,qSc=0,qDone=false;
+function renderQ(){
+  const q=QS[qIdx];
+  document.getElementById('qq').textContent=q.q;
+  document.getElementById('qs').textContent=q.s;
+  document.getElementById('qr').className='result';
+  document.getElementById('qn').className='nxt';
+  qDone=false;
+  document.getElementById('qo').innerHTML=q.opts.map((o,i)=>`<button class="opt" onclick="answer(${i})">${o}</button>`).join('');
+  document.getElementById('qpf').style.width=Math.round(qIdx/QS.length*100)+'%';
+  document.getElementById('qscore').textContent=qSc+' / '+QS.length;
+}
+function answer(i){
+  if(qDone)return;qDone=true;
+  const q=QS[qIdx];
+  document.querySelectorAll('.opt')[q.a].classList.add('ok');
+  if(i!==q.a)document.querySelectorAll('.opt')[i].classList.add('no');
+  else qSc++;
+  const r=document.getElementById('qr');
+  r.textContent=i===q.a?q.exp:'❌ 再想想！正确是「'+q.opts[q.a]+'」。'+q.exp.replace('✅ ','');
+  r.className='result show '+(i===q.a?'ok':'no');
+  document.getElementById('qn').className='nxt show';
+  document.getElementById('qscore').textContent=qSc+' / '+QS.length;
+}
+function nextQ(){
+  qIdx++;
+  if(qIdx>=QS.length){
+    document.getElementById('qq').textContent='🎉 测评完成！';
+    document.getElementById('qs').textContent='你得了 '+qSc+' / '+QS.length+' 分';
+    document.getElementById('qo').innerHTML='';
+    const r=document.getElementById('qr');
+    r.className='result show ok';
+    r.textContent=qSc>=6?'优秀！继续保持，进入下一周学习！':'没关系，回词汇库复习再来测试。你可以的！';
+    document.getElementById('qpf').style.width='100%';
+    document.getElementById('qn').textContent='↗ 重新测试';
+    document.getElementById('qn').onclick=()=>{qIdx=0;qSc=0;document.getElementById('qn').textContent='下一题 →';document.getElementById('qn').onclick=nextQ;renderQ()};
+    return;
+  }
+  renderQ();
+}
+
+// ════════════════════════════════════════════
+// DAILY + REVIEW
+// ════════════════════════════════════════════
+const DAILY=[
+  {txt:'打开 Claude，找到 New Chat/Send/Stop/Copy/Settings 按钮在哪里',meta:'实际对照界面找一遍'},
+  {txt:'进入「词汇库」，展开卡片听美式发音，标记"已认识"或"需复习"',meta:'点 🔊 听读音 · 点状态标签记录'},
+  {txt:'复制今日实操指令，粘贴到 Claude 发送，看 Claude 怎么回复',meta:'见下方按钮'},
+  {txt:'完成后点「每周测评」做几道题，看今天学了多少',meta:''},
+];
+function renderTasks(){
+  const p=gp(),today=new Date().toDateString();
+  document.getElementById('tasks').innerHTML=DAILY.map((t,i)=>{
+    const k='d_'+today+'_'+i,done=!!(p.tk&&p.tk[k]);
+    return `<div class="di"><div class="chk${done?' done':''}" id="dc${i}" onclick="togDai(${i},'${today}')">${done?'✓':''}</div><div><div class="di-txt${done?' done':''}" id="dt${i}">${t.txt}</div><div class="di-meta">${t.meta}</div></div></div>`;
+  }).join('');
+  document.getElementById('dailyTitle').textContent=`📅 今日任务 · 第${(gp().days||0)+1}天`;
+}
+function togDai(i,today){
+  const p=lp();if(!p.tk)p.tk={};
+  const k='d_'+today+'_'+i;p.tk[k]=!p.tk[k];
+  if(p.tk[k]&&i===0&&p.lastCI!==today){p.days=(p.days||0)+1;p.lastCI=today;}
+  sp(p);
+  const c=document.getElementById('dc'+i),t=document.getElementById('dt'+i);
+  if(c&&t){const done=p.tk[k];c.classList.toggle('done',done);c.textContent=done?'✓':'';t.className='di-txt'+(done?' done':'');}
+  updStats();
+}
+
+let revWds=[],revIdx=0;
+function buildRev(){
+  const rk=reviewList();
+  let pool=[];
+  rk.forEach(k=>{const w=ALL_WORDS.find(v=>v.en===k);if(w)pool.push(w);});
+  if(pool.length<5){
+    let rec=1;for(let i=1;i<=8;i++){if(!isD(i)){rec=i;break;}}
+    WD[rec].vocab.forEach(v=>{if(!pool.find(x=>x.en===v.en))pool.push(v);});
+  }
+  return pool.sort(()=>Math.random()-.5).slice(0,5);
+}
+function renderReview(){
+  revWds=buildRev();revIdx=0;showRev();
+}
+function showRev(){
+  const a=document.getElementById('revArea'),p=document.getElementById('revProg');
+  if(!revWds.length){
+    a.innerHTML=`<div style="text-align:center;color:var(--text3);padding:24px;font-size:13px">先进入课程学几个词，再来复习！</div>`;
+    p.textContent='';return;
+  }
+  if(revIdx>=revWds.length){
+    a.innerHTML=`<div style="text-align:center;color:var(--green);padding:24px;font-size:15px;font-weight:600">🎉 今日复习完成！</div>`;
+    p.textContent='全部完成';return;
+  }
+  p.textContent=` ${revIdx+1} / ${revWds.length}`;
+  const v=revWds[revIdx];
+  a.innerHTML=`<div class="rev-block">
+    <div class="rev-en">${v.en}</div>
+    <div class="rev-ipa">${v.ipa||''}</div>
+    <div class="rev-cn">${v.cn}</div>
+  </div>
+  <div class="rev-acts">
+    <button class="r-spk" onclick="speak('${v.en.replace(/'/g,"\\'")}',this)">🔊 听发音</button>
+    <button class="r-know" onclick="revKnow()">已认识 ✓</button>
+    <button class="r-again" onclick="revAgain()">再复习</button>
+  </div>`;
+}
+function revKnow(){setWSt(revWds[revIdx].en,'k');revIdx++;showRev();refreshPlanCards();}
+function revAgain(){setWSt(revWds[revIdx].en,'r');revIdx++;showRev();}
+
+// ════════════════════════════════════════════
+// COPY & UTILS
+// ════════════════════════════════════════════
+function cp(btn,text){
+  const t=text.replace(/&apos;/g,"'").replace(/&quot;/g,'"');
+  (navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{
+    const ta=document.createElement('textarea');ta.value=t;ta.style.position='fixed';ta.style.opacity='0';
+    document.body.appendChild(ta);ta.focus();ta.select();document.execCommand('copy');document.body.removeChild(ta);
+  });
+  const o=btn.textContent;btn.textContent='✓ 已复制！';setTimeout(()=>btn.textContent=o,1800);
+}
+function escAttr(s){
+  return s.replace(/\\/g,'\\\\').replace(/'/g,'&apos;').replace(/"/g,'&quot;');
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+initTTS();
+renderPlanCards();
+renderVsel();
+renderTsel();
+renderQ();
+renderTasks();
+renderReview();
+updHeader();
+updStats();
+</script>
+</body>
+</html>
